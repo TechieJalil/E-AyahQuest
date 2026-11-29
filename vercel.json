@@ -17,7 +17,7 @@
       "root": "artifacts/mockup-sandbox",
       "framework": "vite",
       "buildCommand": "BASE_PATH=/mockups/ pnpm run build",
-      "outputDirectory": "dist/public"
+      "outputDirectory": "dist"
     }
   },
   "rewrites": [
