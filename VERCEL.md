@@ -22,3 +22,21 @@ code changes were required.
   bindings only work inside serverless functions, so for a static SPA use the
   `/api` rewrite instead.
 - No service currently binds to another, so no `bindings` blocks are present.
+
+## Deploy steps
+
+1. Push this repo to GitHub and import it at vercel.com/new (Vercel detects pnpm via
+   `pnpm-lock.yaml`; the root `vercel.json` defines the three services).
+2. All three production builds were verified locally:
+   - ayahquest → `dist/public` (BASE_PATH=/)
+   - mockup-sandbox → `dist` (BASE_PATH=/mockups/) — note its output dir differs
+     from ayahquest because its vite.config.ts writes to `dist/`, not `dist/public/`.
+   - api-server → esbuild bundle, entrypoint `dist/index.mjs` (reads `process.env.PORT`,
+     which Vercel injects for Express services).
+3. The Replit-only plugin `@replit/vite-plugin-runtime-error-modal` imported by both
+   Vite configs installs fine from npm and did not break the production builds, so no
+   code changes were needed.
+4. Optional: set `DATABASE_URL` on the `api-server` service once DB routes exist.
+
+Routing summary: `/` → ayahquest (SPA catch-all), `/api/*` → api-server,
+`/mockups/*` → mockup-sandbox.
