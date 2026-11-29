@@ -25,6 +25,7 @@ export default function Memorize() {
   const [selectedWord,setSelectedWord]=useState(null);
   const [recallLevel,setRecallLevel]=useState('easy');
   const [selectedVerses,setSelectedVerses]=useState([]);
+  const [passageHidden,setPassageHidden]=useState(true);
   const [reloadPassage,setReloadPassage]=useState(0);
   const selectedChapter=chapters.find((chapter)=>Number(chapter.id)===Number(surahId));
   const visibleVerses=useMemo(()=>verses.filter((verse)=>verseNumber(verse)>=Number(startVerse)&&verseNumber(verse)<=Number(endVerse)),[verses,startVerse,endVerse]);
@@ -33,7 +34,7 @@ export default function Memorize() {
   useEffect(()=>{if(chapters.length&&!surahId){setSurahId(String(chapters[0].id));setEndVerse(Math.min(3,chapters[0].verses_count||1));}},[chapters,surahId]);
   useEffect(()=>{
     if(!surahId)return;
-    let active=true;setLoading(true);setError('');setHidden({});setSelectedVerses([]);setRecallLevel('easy');setCompleted(false);
+    let active=true;setLoading(true);setError('');setHidden({});setSelectedVerses([]);setRecallLevel('easy');setCompleted(false);setPassageHidden(true);
     getVerses(surahId).then((result)=>{if(active){setVerses(result.verses);setOffline(result.offline||chaptersOffline);const maximum=selectedChapter?.verses_count||result.verses.length||1;setStartVerse(1);setEndVerse(Math.min(3,maximum));setActiveVerse(1);}}).catch((err)=>active&&setError(err.message||'Unable to load this passage.')).finally(()=>active&&setLoading(false));
     return()=>{active=false;};
   },[surahId,reloadPassage]);
@@ -41,11 +42,13 @@ export default function Memorize() {
   useEffect(()=>{if(Number(endVerse)<Number(startVerse))setEndVerse(Number(startVerse));},[startVerse,endVerse]);
   function changeChapter(value) { setSurahId(value); }
   function setVerseHidden(verseNum, hiddenState) {
+    if (passageHidden && !hiddenState) { setPassageHidden(false); }
     const wordCount=(wordsByVerse[verseNum]||[]).length;
     setHidden((previous)=>({...previous,[verseNum]:hiddenState?Array.from({length:wordCount},(_,i)=>i):[]}));
     setCompleted(false);
   }
   function chooseWord(verseNum,index) {
+    if (passageHidden) { setPassageHidden(false); return; }
     setSelectedWord({verseNum,index});
     setHidden((previous)=>{
       const next=new Set(previous[verseNum]||[]);
@@ -70,7 +73,9 @@ export default function Memorize() {
     if (level === 'easy') {
       setHidden({});
       setSelectedVerses([]);
+      setPassageHidden(false);
     } else if (level === 'medium') {
+      setPassageHidden(false);
       setSelectedVerses([activeVerse]);
       const wordCount = (wordsByVerse[activeVerse] || []).length;
       setHidden((previous) => ({ ...previous, [activeVerse]: Array.from({ length: wordCount }, (_, index) => index) }));
@@ -98,7 +103,7 @@ export default function Memorize() {
     setHidden(next);
     setCompleted(false);
   }
-  function revealAll() { setHidden({});setCompleted(false); }
+  function revealAll() { setHidden({});setPassageHidden(false);setCompleted(false); }
   function hideRandom() {
     const next={...hidden};
     for(const [num,words] of Object.entries(wordsByVerse)){
@@ -114,7 +119,7 @@ export default function Memorize() {
     }
     setNotice(arabic ? 'المقطع ظاهر بالكامل.' : 'Everything in this passage is already revealed.');
   }
-  function reset() { setHidden({});setSelectedVerses([]);setCompleted(false);setNotice(arabic ? 'أُعيد ضبط المقطع.' : 'Passage reset.'); }
+  function reset() { setHidden({});setSelectedVerses([]);setCompleted(false);setPassageHidden(true);setNotice(arabic ? 'أُعيد ضبط المقطع.' : 'Passage reset.'); }
   function complete() {
     if(!selectedChapter||!visibleVerses.length)return;
     addPracticeLog({surahId:Number(selectedChapter.id),surahName:selectedChapter.name_simple,surahArabicName:selectedChapter.name_arabic,startVerse:Number(startVerse),endVerse:Number(endVerse),completedAt:new Date().toISOString()});
@@ -123,7 +128,7 @@ export default function Memorize() {
   function nextExercise() {
     const max=selectedChapter?.verses_count||1;
     const nextStart=Number(endVerse)>=max?1:Number(endVerse)+1;
-    setStartVerse(nextStart);setEndVerse(Math.min(nextStart+2,max));setActiveVerse(nextStart);setHidden({});setSelectedVerses([]);setCompleted(false);setNotice('');
+    setStartVerse(nextStart);setEndVerse(Math.min(nextStart+2,max));setActiveVerse(nextStart);setHidden({});setSelectedVerses([]);setCompleted(false);setPassageHidden(true);setNotice('');
   }
 
   return <div className="page-wrap page-enter">
@@ -148,8 +153,9 @@ export default function Memorize() {
           <span className="rounded-full bg-[hsl(var(--muted))] px-3 py-1.5 text-[10px] text-[hsl(var(--muted-foreground))]">{arabic?'نص فقط · بلا صوت':'Text only · no audio'}</span>
         </div>
         <div className="divide-y divide-[hsl(var(--border))] px-5 md:px-7">
+          {passageHidden&&<button data-testid="button-reveal-passage" onClick={()=>setPassageHidden(false)} className="flex w-full items-center justify-center gap-2 py-6 text-sm font-semibold text-[#1C5948] transition-colors hover:bg-[hsl(var(--muted))]"><Eye size={16}/>{arabic?'المقطع مخفي — اضغط لإظهار السورة':'Passage hidden — tap to reveal the Surah'}</button>}
           {visibleVerses.map((verse)=>{
-            const num=verseNumber(verse);const hiddenWords=new Set(hidden[num]||[]);const words=wordsByVerse[num]||[];
+            const num=verseNumber(verse);const words=wordsByVerse[num]||[];const hiddenWords=new Set(passageHidden?words.map((_,i)=>i):(hidden[num]||[]));
             return <div key={verse.verse_key} className={`py-5 ${num===activeVerse?'rounded-lg':''}`}>
               <div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid h-7 min-w-7 place-items-center rounded-full border border-[hsl(var(--border))] px-1 text-[10px]">{num}</span>{recallLevel==='medium'&&<label className="flex items-center gap-1 text-[10px] text-[hsl(var(--muted-foreground))]"><input type="checkbox" checked={selectedVerses.includes(num)} onChange={()=>toggleSelectedVerse(num)} aria-label={`${arabic?'اختيار الآية':'Select verse'} ${num}`}/>{arabic?'اختيار':'Select'}</label>}</div><button onClick={()=>{setActiveVerse(num);setVerseHidden(num,hiddenWords.size!==words.length);}} className="btn-outline inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px]"><EyeOff size={13}/>{hiddenWords.size===words.length?(arabic?'إظهار الآية':'Reveal verse'):(arabic?'إخفاء الآية':'Hide verse')}</button></div>
               <p className="arabic m-0 text-[26px] leading-[2.25] md:text-[33px]" dir="rtl" lang="ar" aria-label={`${selectedChapter?.name_simple} verse ${num}`}>
