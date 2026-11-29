@@ -1,0 +1,4 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft, BookOpen } from 'lucide-react';
+import { useArabic } from '@/hooks/useArabic';
+export default function NotFound(){const arabic=useArabic();return <div className="page-wrap grid min-h-[70dvh] place-items-center"><div className="panel max-w-md p-8 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#eaf0e8] text-[#1C5948]"><BookOpen size={21}/></span><p className="eyebrow mb-2 mt-5">{arabic?'هذه الصفحة غير موجودة':'NOT A PAGE IN THIS PRACTICE'}</p><h1 className="m-0 text-2xl font-medium">{arabic?'لنعد إلى الطريق.':'Let’s find your way back.'}</h1><Link to="/" className="btn-primary mt-5 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold no-underline"><ArrowLeft size={14}/>{arabic?'العودة للرئيسية':'Back to home'}</Link></div></div>}

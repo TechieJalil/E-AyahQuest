@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+  --radius-md: .85rem;
+  --radius-lg: 1.15rem;
+}
+
+:root {
+  --background: 48 33% 95%;
+  --foreground: 120 10% 14%;
+  --card: 48 33% 98%;
+  --card-foreground: 120 10% 14%;
+  --border: 42 18% 84%;
+  --input: 42 18% 84%;
+  --primary: 164 55% 16%;
+  --primary-foreground: 48 33% 96%;
+  --secondary: 150 20% 90%;
+  --muted: 50 19% 91%;
+  --muted-foreground: 105 3% 53%;
+  --accent: 43 55% 64%;
+  --destructive: 2 58% 51%;
+  --ring: 164 55% 25%;
+  --popover: 48 33% 98%;
+  --popover-foreground: 120 10% 14%;
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: 'Amiri', serif;
+  --app-font-mono: ui-monospace, monospace;
+  --radius: .85rem;
+  --shadow: 0 12px 32px rgba(34, 45, 34, .055);
+}
+.dark {
+  --background: 160 20% 10%;
+  --foreground: 48 25% 92%;
+  --card: 160 18% 14%;
+  --card-foreground: 48 25% 92%;
+  --border: 156 12% 25%;
+  --input: 156 12% 25%;
+  --primary: 152 33% 62%;
+  --primary-foreground: 160 20% 10%;
+  --secondary: 156 15% 21%;
+  --muted: 158 14% 20%;
+  --muted-foreground: 110 8% 66%;
+  --accent: 43 55% 64%;
+  --destructive: 2 58% 60%;
+  --ring: 152 33% 62%;
+  --popover: 160 18% 14%;
+  --popover-foreground: 48 25% 92%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--app-font-sans); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.app-shell { min-height: 100dvh; }
+.sidebar { background: #123D32; color: #F8F6EF; }
+.page-wrap { max-width: 1220px; margin-inline: auto; padding: 42px clamp(20px, 4vw, 58px) 100px; }
+.arabic { font-family: 'Amiri', serif; direction: rtl; line-height: 1.9; }
+.mem-word { display: inline-block; cursor: pointer; }
+.mem-word-hidden { visibility: hidden; user-select: none; }
+.app-rtl { direction: rtl; }
+.app-rtl .sidebar { right: 0; left: auto; }
+.app-rtl main { margin-right: 244px; margin-left: 0; }
+.app-rtl .eyebrow { letter-spacing: .05em; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #858A83; }
+.panel { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 18px; box-shadow: var(--shadow); }
+.btn-primary { background: #123D32; color: #F8F6EF; border: 1px solid #123D32; transition: background-color .16s ease, transform .16s ease; }
+.btn-primary:hover { background: #1C5948; transform: translateY(-1px); }
+.btn-outline { border: 1px solid hsl(var(--border)); background: transparent; color: hsl(var(--foreground)); transition: background-color .16s ease; }
+.btn-outline:hover { background: hsl(var(--muted)); }
+.page-enter { animation: enter .25s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .page-wrap { padding: 28px 18px 104px; }
+  .desktop-only { display: none !important; }
+  .app-rtl main { margin-right: 0; }
+}

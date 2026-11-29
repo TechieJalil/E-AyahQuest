@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "AyahQuest"
+description = "A responsive Quran learning app for listening quizzes, verse memorization practice, and personal learning progress."
+version = "1.0.0"
+id = "artifacts/ayahquest"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22412
+
+[services.development]
+run = "pnpm --filter @workspace/ayahquest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ayahquest", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ayahquest/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22412"
+BASE_PATH = "/"
