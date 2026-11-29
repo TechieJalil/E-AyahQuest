@@ -47,6 +47,7 @@ export default function Listen() {
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioError, setAudioError] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioRevealed, setAudioRevealed] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const questionLimit = dailyChallenge ? 3 : roundsByLevel[level];
@@ -69,6 +70,7 @@ export default function Listen() {
   useEffect(() => {
     setAudioLoading(Boolean(question?.audioUrl));
     setAudioError('');
+    setAudioRevealed(false);
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
@@ -302,11 +304,16 @@ export default function Listen() {
       <div className="panel p-6 md:p-9">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div><p className="eyebrow mb-1">{arabic ? ({easy:'سهل',medium:'متوسط',hard:'صعب'}[level]) : levelNames[level]}</p><h2 className="m-0 text-lg font-medium">{question.prompt}</h2></div>
-          <span className="rounded-full bg-[hsl(var(--muted))] px-3 py-1.5 text-[10px] text-[hsl(var(--muted-foreground))]">{question.sourceVerse.verse_key}</span>
+          {choice && <span className="rounded-full bg-[hsl(var(--muted))] px-3 py-1.5 text-[10px] text-[hsl(var(--muted-foreground))]">{question.sourceVerse.verse_key}</span>}
         </div>
         <div className="mb-6 rounded-2xl bg-[#123D32] px-5 py-6 text-[#F8F6EF]">
           {question.audioUrl ? <>
-            <div className="mb-4 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-[#D7B66D]"><Volume2 size={19}/></span><div><p className="m-0 text-sm font-medium">{reciter || (arabic ? 'التلاوة' : 'Recitation')}</p><p className="m-0 mt-1 text-[10px] text-white/65">{sourceChapterName} · {question.sourceVerse.verse_key}</p></div></div>
+            {!audioRevealed ? <div className="flex flex-col items-center justify-center gap-4 py-6 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-white/20 text-[#D7B66D]"><Volume2 size={22}/></span>
+              <div><p className="m-0 text-sm font-medium">{arabic ? 'التلاوة مخفية' : 'Recitation hidden'}</p><p className="mb-0 mt-1 text-[11px] text-white/65">{arabic ? 'اضغط للاستماع إلى التلاوة.' : 'Tap to play the recitation when you are ready.'}</p></div>
+              <button data-testid="button-reveal-audio" onClick={() => setAudioRevealed(true)} className="inline-flex items-center gap-2 rounded-full bg-[#D7B66D] px-5 py-2.5 text-sm font-semibold text-[#202820]"><Play size={15}/>{arabic ? 'استمع للتلاوة' : 'Tap to listen'}</button>
+            </div> : <>
+            <div className="mb-4 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-[#D7B66D]"><Volume2 size={19}/></span><div><p className="m-0 text-sm font-medium">{reciter || (arabic ? 'التلاوة' : 'Recitation')}</p><p className="m-0 mt-1 text-[10px] text-white/65">{choice ? `${sourceChapterName} · ${question.sourceVerse.verse_key}` : (arabic ? 'استمع ثم أجب' : 'Listen, then answer')}</p></div></div>
             <audio ref={audioRef} src={question.audioUrl} preload="metadata" onLoadStart={() => setAudioLoading(true)} onCanPlay={() => setAudioLoading(false)} onLoadedMetadata={(event) => { setDuration(event.currentTarget.duration || 0); setAudioLoading(false); }} onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onEnded={() => setIsPlaying(false)} onError={() => { setAudioLoading(false); setAudioError(arabic ? 'التلاوة الصوتية غير متاحة. لم يُستخدم صوت بديل.' : 'Recitation audio is unavailable. No substitute audio was used.'); }} />
             <div className="flex flex-wrap items-center gap-3">
               <button aria-label={isPlaying ? (arabic?'إيقاف مؤقت':'Pause') : (arabic?'تشغيل':'Play')} onClick={togglePlay} disabled={audioLoading} className="grid h-10 w-10 place-items-center rounded-full bg-[#D7B66D] text-[#202820]">{audioLoading ? <LoaderCircle size={17} className="animate-spin"/> : isPlaying ? <Pause size={16}/> : <Play size={16}/>}</button>
@@ -318,6 +325,7 @@ export default function Listen() {
               </div>
             </div>
             {audioError && <p role="status" className="mb-0 mt-3 text-xs text-[#f2c2b5]">{audioError}</p>}
+            </>}
           </> : <div className="flex items-start gap-3">
             <Volume2 size={18} className="mt-0.5 shrink-0 text-[#D7B66D]"/>
             <div><p className="m-0 text-sm font-medium">{arabic ? 'وضع التعرّف على النص' : 'Text identification mode'}</p><p className="mb-0 mt-1 text-xs leading-5 text-white/75">{audioNotice}</p>
